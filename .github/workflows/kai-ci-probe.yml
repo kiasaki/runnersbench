@@ -1,0 +1,59 @@
+name: Kai CI probe
+
+# One job that proves a Kai CI runner actually picks up kai-ci-4x8 before the
+# three-repetition benchmark is dispatched.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  probe:
+    name: probe kai-ci-4x8
+    runs-on: kai-ci-4x8
+    timeout-minutes: 15
+    steps:
+      - name: Runner identity
+        run: |
+          set -x
+          uname -a
+          cat /etc/os-release || true
+          echo "nproc=$(nproc)"
+          free -m || true
+          echo "RUNNER_NAME=${RUNNER_NAME:-}"
+          echo "RUNNER_OS=${RUNNER_OS:-} RUNNER_ARCH=${RUNNER_ARCH:-} RUNNER_ENVIRONMENT=${ACTIONS_RUNNER_ENVIRONMENT:-}"
+          echo "job=${GITHUB_JOB:-} workflow=${GITHUB_WORKFLOW:-}"
+          hostname || true
+          id || true
+          cat /proc/version || true
+          (systemd-detect-virt || true)
+          (cat /sys/class/dmi/id/product_name || true)
+          df -h / /home/runner "$RUNNER_TEMP" 2>/dev/null || true
+          ls -ld /home/runner "$RUNNER_TEMP" 2>/dev/null || true
+          echo "cpuset="; cat /sys/fs/cgroup/cpuset.cpus.effective 2>/dev/null || true
+          echo "cpu.max="; cat /sys/fs/cgroup/cpu.max 2>/dev/null || true
+      - name: CPU
+        run: |
+          grep -m1 'model name' /proc/cpuinfo || true
+          grep -m1 flags /proc/cpuinfo | tr ' ' '\n' | grep -E '^(avx2|avx512f|sha_ni|aes)$' | sort -u || true
+          nproc --all || true
+      - name: Docker
+        run: |
+          which docker || true
+          docker version || true
+          docker info 2>&1 | head -40 || true
+      - name: Toolchain the benchmark needs
+        run: |
+          for t in python3 python curl git tar jq mise sudo apt-get; do printf '%-10s %s\n' "$t" "$(command -v $t || echo MISSING)"; done
+          python3 -V || true
+          sudo -n true && echo "passwordless sudo: yes" || echo "passwordless sudo: no"
+      - name: GitHub's record of which runner served this job
+        run: |
+          # The runner name GitHub assigned is the evidence that Kai CI served it,
+          # not just that some self-hosted machine did.
+          curl -sS -H "Authorization: Bearer ${{ github.token }}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/jobs" \
+            | grep -oE '"(runner_name|runner_group_name|name|labels)": ?("[^"]*"|\[[^]]*\])' | head -40
