@@ -1,7 +1,8 @@
 name: Kai CI stranding
 
-# Four jobs on one label at once: a runner minted for one job can be matched to
-# another, so the queue is the test. Every job must get a runner and finish.
+# Twelve jobs on one label at once: a runner minted for one job can be matched
+# to another, so the queue is the test. Every job must get a runner and finish,
+# and the queue latency each one sees is the concurrency cap showing itself.
 on:
   workflow_dispatch:
 
@@ -16,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        n: [1, 2, 3, 4, 5, 6, 7, 8]
+        n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     steps:
       - name: Hold the runner
         run: |
