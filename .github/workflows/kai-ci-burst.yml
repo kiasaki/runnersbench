@@ -35,7 +35,7 @@ jobs:
           echo "runner=${RUNNER_NAME:-} job=${{ matrix.n }} host=$(hostname)"
           grep -m1 'model name' /proc/cpuinfo || true
           nproc
-          cpuset=$(cat /sys/fs/cgroup/cpuset.cpus.effective 2>/dev/null || true); echo "cpuset=$cpuset"
-          cpu.max=$(cat /sys/fs/cgroup/cpu.max 2>/dev/null || true); echo "cpu.max=$cpu.max"
+          echo "cpuset=$(cat /sys/fs/cgroup/cpuset.cpus.effective 2>/dev/null || true)"
+          echo "cpu.max=$(cat /sys/fs/cgroup/cpu.max 2>/dev/null || true)"
       - name: Hold the runner
         run: sleep ${{ inputs.seconds }}
