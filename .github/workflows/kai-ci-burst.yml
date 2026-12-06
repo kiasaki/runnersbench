@@ -10,9 +10,9 @@ on:
       label:
         description: Runner label, e.g. kai-ci-4x8 or kai-ci-8x8
         default: kai-ci-4x8
-      count:
-        description: Number of jobs to dispatch at once
-        default: "4"
+      jobs:
+        description: JSON array of job numbers, one runner each, e.g. [1,2,3,4]
+        default: "[1, 2, 3, 4]"
       seconds:
         description: Seconds each job holds its runner
         default: "60"
@@ -23,13 +23,12 @@ permissions:
 jobs:
   burst:
     name: burst ${{ matrix.n }} (${{ inputs.label }})
-    if: ${{ matrix.n <= fromJSON(inputs.count) }}
     runs-on: ${{ inputs.label }}
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        n: [1, 2, 3, 4, 5, 6, 7, 8]
+        n: ${{ fromJSON(inputs.jobs) }}
     steps:
       - name: Where this runner landed
         run: |
