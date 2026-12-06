@@ -645,6 +645,17 @@
       "enabled": true,
       "notes": "M4. Smallest macOS size.",
       "pricing_source": "https://www.blacksmith.sh/pricing"
+    },
+    {
+      "provider": "kai-ci",
+      "name": "Kai CI",
+      "label": "kai-ci-4x8",
+      "arch": "x64",
+      "price_per_minute": 0.008,
+      "billing": {"increment_seconds": 1},
+      "enabled": true,
+      "notes": "ci.kai.cafe. 4 vCPU / 8 GiB cgroup quota in an ephemeral Kata microVM on Ubuntu 24.04, with a native docker:27-dind sidecar. Billed per second.",
+      "pricing_source": "https://ci.kai.cafe"
     }
   ]
 }
