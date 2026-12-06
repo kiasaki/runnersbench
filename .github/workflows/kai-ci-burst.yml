@@ -1,0 +1,42 @@
+name: Kai CI burst
+
+# Dispatches N jobs on one Kai CI tier at once, each holding its runner for a
+# while, so the placement decision shows up as a burst instead of a trickle.
+# Each job prints the CPU model its guest actually sees, which is the hardware
+# record to read next to ci_jobs.placement.
+on:
+  workflow_dispatch:
+    inputs:
+      label:
+        description: Runner label, e.g. kai-ci-4x8 or kai-ci-8x8
+        default: kai-ci-4x8
+      count:
+        description: Number of jobs to dispatch at once
+        default: "4"
+      seconds:
+        description: Seconds each job holds its runner
+        default: "60"
+
+permissions:
+  contents: read
+
+jobs:
+  burst:
+    name: burst ${{ matrix.n }} (${{ inputs.label }})
+    if: ${{ matrix.n <= fromJSON(inputs.count) }}
+    runs-on: ${{ inputs.label }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - name: Where this runner landed
+        run: |
+          echo "runner=${RUNNER_NAME:-} job=${{ matrix.n }} host=$(hostname)"
+          grep -m1 'model name' /proc/cpuinfo || true
+          nproc
+          cpuset=$(cat /sys/fs/cgroup/cpuset.cpus.effective 2>/dev/null || true); echo "cpuset=$cpuset"
+          cpu.max=$(cat /sys/fs/cgroup/cpu.max 2>/dev/null || true); echo "cpu.max=$cpu.max"
+      - name: Hold the runner
+        run: sleep ${{ inputs.seconds }}
