@@ -1,0 +1,25 @@
+name: Kai CI stranding
+
+# Four jobs on one label at once: a runner minted for one job can be matched to
+# another, so the queue is the test. Every job must get a runner and finish.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  same-label:
+    name: same label (${{ matrix.n }})
+    runs-on: kai-ci-4x8
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [1, 2, 3, 4]
+    steps:
+      - name: Hold the runner
+        run: |
+          echo "runner=$RUNNER_NAME tier=${KAI_CI_PROFILE:-unset} nproc=$(nproc)"
+          sleep 40
+          echo "done"
