@@ -1,0 +1,71 @@
+name: Kai CI tier resources
+
+# Prints what the guest advertises on every tier, so the numbers a job sizes its
+# parallelism from can be compared with the tier it pays for.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tier-2x2:
+    name: tier kai-ci-2x2
+    runs-on: kai-ci-2x2
+    timeout-minutes: 10
+    steps:
+      - name: Resources
+        run: |
+          echo "tier=${KAI_CI_PROFILE:-unset} cpus=${KAI_CI_CPUS:-unset} memory=${KAI_CI_MEMORY:-unset}"
+          echo "nproc=$(nproc) nproc_all=$(nproc --all)"
+          lscpu | grep -E '^CPU\(s\)|On-line CPU\(s\) list'
+          free -b | head -2
+          grep -E 'MemTotal' /proc/meminfo
+          echo "cpu.max=$(cat /sys/fs/cgroup/cpu.max 2>/dev/null || cat /sys/fs/cgroup/cpu,cpuacct/cpu.cfs_quota_us 2>/dev/null)"
+          echo "memory.max=$(cat /sys/fs/cgroup/memory.max 2>/dev/null)"
+          echo "cpuset=$(cat /sys/fs/cgroup/cpuset.cpus.effective 2>/dev/null)"
+  tier-2x4:
+    name: tier kai-ci-2x4
+    runs-on: kai-ci-2x4
+    timeout-minutes: 10
+    steps:
+      - name: Resources
+        run: |
+          echo "tier=${KAI_CI_PROFILE:-unset} cpus=${KAI_CI_CPUS:-unset} memory=${KAI_CI_MEMORY:-unset}"
+          echo "nproc=$(nproc) nproc_all=$(nproc --all)"
+          lscpu | grep -E '^CPU\(s\)|On-line CPU\(s\) list'
+          free -b | head -2
+          grep -E 'MemTotal' /proc/meminfo
+          echo "cpu.max=$(cat /sys/fs/cgroup/cpu.max 2>/dev/null || cat /sys/fs/cgroup/cpu,cpuacct/cpu.cfs_quota_us 2>/dev/null)"
+          echo "memory.max=$(cat /sys/fs/cgroup/memory.max 2>/dev/null)"
+          echo "cpuset=$(cat /sys/fs/cgroup/cpuset.cpus.effective 2>/dev/null)"
+  tier-4x8:
+    name: tier kai-ci-4x8
+    runs-on: kai-ci-4x8
+    timeout-minutes: 10
+    steps:
+      - name: Resources
+        run: |
+          echo "tier=${KAI_CI_PROFILE:-unset} cpus=${KAI_CI_CPUS:-unset} memory=${KAI_CI_MEMORY:-unset}"
+          echo "nproc=$(nproc) nproc_all=$(nproc --all)"
+          lscpu | grep -E '^CPU\(s\)|On-line CPU\(s\) list'
+          free -b | head -2
+          grep -E 'MemTotal' /proc/meminfo
+          echo "cpu.max=$(cat /sys/fs/cgroup/cpu.max 2>/dev/null || cat /sys/fs/cgroup/cpu,cpuacct/cpu.cfs_quota_us 2>/dev/null)"
+          echo "memory.max=$(cat /sys/fs/cgroup/memory.max 2>/dev/null)"
+          echo "cpuset=$(cat /sys/fs/cgroup/cpuset.cpus.effective 2>/dev/null)"
+  tier-8x8:
+    name: tier kai-ci-8x8
+    runs-on: kai-ci-8x8
+    timeout-minutes: 10
+    steps:
+      - name: Resources
+        run: |
+          echo "tier=${KAI_CI_PROFILE:-unset} cpus=${KAI_CI_CPUS:-unset} memory=${KAI_CI_MEMORY:-unset}"
+          echo "nproc=$(nproc) nproc_all=$(nproc --all)"
+          lscpu | grep -E '^CPU\(s\)|On-line CPU\(s\) list'
+          free -b | head -2
+          grep -E 'MemTotal' /proc/meminfo
+          echo "cpu.max=$(cat /sys/fs/cgroup/cpu.max 2>/dev/null || cat /sys/fs/cgroup/cpu,cpuacct/cpu.cfs_quota_us 2>/dev/null)"
+          echo "memory.max=$(cat /sys/fs/cgroup/memory.max 2>/dev/null)"
+          echo "cpuset=$(cat /sys/fs/cgroup/cpuset.cpus.effective 2>/dev/null)"
