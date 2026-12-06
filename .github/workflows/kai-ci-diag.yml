@@ -1,0 +1,52 @@
+name: Kai CI thread diagnostic
+
+# Side experiment, not part of the benchmark: the Kai CI guest reports the node's 9 CPUs while the
+# cgroup allows 4, so bench/run.py's -j9 Redis build and 9-thread sysbench oversubscribe. This measures
+# the same work at the thread counts a 4 vCPU runner would use, to size that artifact.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diag:
+    name: threads
+    runs-on: kai-ci-4x8
+    timeout-minutes: 25
+    steps:
+      - name: What the guest believes vs what the cgroup allows
+        run: |
+          echo "nproc=$(nproc)"
+          echo "cpu.max=$(cat /sys/fs/cgroup/cpu.max)"
+          echo "memory.max=$(cat /sys/fs/cgroup/memory.max)"
+          grep -m1 'model name' /proc/cpuinfo
+      - name: Tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq build-essential sysbench
+          curl -sSL https://github.com/redis/redis/archive/refs/tags/8.10.3.tar.gz -o /tmp/redis.tgz
+          ls -l /tmp/redis.tgz
+      - name: Redis build at 4 and 9 make jobs, two rounds
+        run: |
+          for round in 1 2; do
+            for j in 4 9; do
+              rm -rf /tmp/r$j && mkdir -p /tmp/r$j
+              tar xzf /tmp/redis.tgz -C /tmp/r$j --strip-components=1
+              start=$(date +%s.%N)
+              make -C /tmp/r$j/src -j$j MALLOC=libc BUILD_TLS=no >/tmp/build-$j.log 2>&1
+              rc=$?
+              end=$(date +%s.%N)
+              echo "round=$round make_j=$j rc=$rc seconds=$(python3 -c "print(round($end-$start,2))")"
+            done
+          done
+      - name: sysbench cpu at 1, 4 and 9 threads
+        run: |
+          for t in 1 4 9; do
+            echo "threads=$t $(sysbench cpu --threads=$t --cpu-max-prime=10000 --time=15 run 2>/dev/null | grep -E 'events per second' | tr -s ' ')"
+          done
+      - name: sysbench cpu at 4 threads again, alone
+        run: |
+          for t in 4 1; do
+            echo "second pass threads=$t $(sysbench cpu --threads=$t --cpu-max-prime=10000 --time=15 run 2>/dev/null | grep -E 'events per second' | tr -s ' ')"
+          done
